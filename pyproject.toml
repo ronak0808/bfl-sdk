@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,8 +7,24 @@ name = "bfl-sdk"
 version = "0.1.0"
 description = "Minimal zero-dependency Python SDK core for Backend Failure Lens."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rounak Runwal" }]
 requires-python = ">=3.11"
 dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Repository = "https://github.com/ronak0808/bfl-sdk"
+Issues = "https://github.com/ronak0808/bfl-sdk/issues"
 
 [tool.setuptools]
 packages = ["bfl_sdk", "bfl_sdk.django"]

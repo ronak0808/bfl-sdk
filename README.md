@@ -4,16 +4,36 @@ Minimal, zero-dependency Python SDK for reporting sanitized exception evidence t
 
 The core package (`bfl_sdk`) uses the Python standard library only. Optional Django and DRF adapters live under `bfl_sdk.django` and import Django/DRF only when used.
 
-## Local Development Installation
+## Installation
+
+> **Release status:** Version `0.1.0` is prepared for release under the MIT License and is **not yet published** on PyPI or GitHub Releases.
+
+### From release wheel files (recommended once released)
+
+Download `bfl_sdk-0.1.0-py3-none-any.whl` from the release assets, verify its SHA-256 checksum, and install it into your project's virtual environment:
 
 ```bash
-cd ~/Desktop/bfl-sdk
+pip install /path/to/bfl_sdk-0.1.0-py3-none-any.whl
+```
+
+### Local development installation
+
+```bash
+cd /path/to/bfl-sdk
 python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 ```
 
 *(Running the SDK tests requires no third-party packages: `python3.13 -m unittest discover -s tests -v`.)*
+
+### Future PyPI installation
+
+Once published to PyPI:
+
+```bash
+pip install bfl-sdk
+```
 
 ## Configuration
 
@@ -95,7 +115,7 @@ except Exception as exc:
 
 `capture_django_exception()` is lazily exported from `bfl_sdk.django` (and also available from `bfl_sdk.django.middleware`). It reuses `extract_request_metadata()` and `BFLClient.report()` with the exact same sanitization and safety guarantees, never raises into host application code, and is reused internally by `BFLCaptureMiddleware.process_exception()`.
 
-> **Status:** Local checkout package only — **not** published on PyPI.
+> **Status:** Version `0.1.0` prepared for release (MIT License) — **not yet published** on PyPI or GitHub Releases.
 
 ## Sync vs Async Delivery
 

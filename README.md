@@ -78,6 +78,25 @@ REST_FRAMEWORK = {
 
 Plain Django projects without DRF can import `bfl_sdk.django.middleware` without installing `djangorestframework`. Both adapters share the same `BFLClient` instance via `get_django_client()`.
 
+## Explicit Capture for Caught Exceptions
+
+When a view catches an exception and returns a custom response (for example, HTTP `422` or `502`), middleware and DRF's exception handler do not see it. Use the public `capture_django_exception(exc, request)` helper inside the `except` block:
+
+```python
+from bfl_sdk.django import capture_django_exception
+
+try:
+    result = process_request()
+except Exception as exc:
+    logger.exception("Processing failed")
+    capture_django_exception(exc, request)
+    return Response({"error": "Unable to process request."}, status=502)
+```
+
+`capture_django_exception()` is lazily exported from `bfl_sdk.django` (and also available from `bfl_sdk.django.middleware`). It reuses `extract_request_metadata()` and `BFLClient.report()` with the exact same sanitization and safety guarantees, never raises into host application code, and is reused internally by `BFLCaptureMiddleware.process_exception()`.
+
+> **Status:** Local checkout package only — **not** published on PyPI.
+
 ## Sync vs Async Delivery
 
 - **`delivery_mode="sync"` (default):** Sends each report inline on the calling thread with the configured timeout. No worker thread is created. Returns `ReportResult(sent=True, status_code=201)` on success.

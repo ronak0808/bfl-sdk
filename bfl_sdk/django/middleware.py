@@ -65,6 +65,27 @@ def extract_request_metadata(request):
     return method, route, request_id
 
 
+def capture_django_exception(exception, request, *, client=None):
+    """Report a caught exception from a Django/DRF view via the SDK pipeline.
+
+    Reuses ``extract_request_metadata()`` and ``BFLClient.report()``. Never
+    raises into host application code and never inspects request bodies,
+    headers, cookies, query strings, or uploaded files.
+    """
+    try:
+        method, route, request_id = extract_request_metadata(request)
+        target_client = client if client is not None else get_django_client()
+        return target_client.report(
+            exception,
+            method=method,
+            route=route,
+            request_id=request_id,
+        )
+    except Exception as exc:
+        logger.warning('BFL explicit capture failed (%s).', type(exc).__name__)
+        return None
+
+
 class BFLCaptureMiddleware:
     """Capture unhandled Django view exceptions without altering normal responses.
 
@@ -82,14 +103,5 @@ class BFLCaptureMiddleware:
         return self._client if self._client is not None else get_django_client()
 
     def process_exception(self, request, exception):
-        try:
-            method, route, request_id = extract_request_metadata(request)
-            self._get_client().report(
-                exception,
-                method=method,
-                route=route,
-                request_id=request_id,
-            )
-        except Exception as exc:
-            logger.warning('BFL middleware capture failed (%s).', type(exc).__name__)
+        capture_django_exception(exception, request, client=self._get_client())
         return None

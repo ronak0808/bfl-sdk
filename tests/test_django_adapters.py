@@ -202,3 +202,41 @@ class DjangoAndDRFAdapterTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(proc.returncode, 0)
+
+    def test_capture_django_exception_helper_and_lazy_export(self):
+        middleware_mod, _ = self._load_adapters(lambda exc, ctx: None)
+        reports = []
+
+        class FakeClient:
+            def report(self, exc, **kwargs):
+                reports.append((exc, kwargs))
+                return SimpleNamespace(sent=True, reason='sent')
+
+        req = _ForbiddenRequest(method='POST', route='api/ledgers/process/', request_id='req-42')
+        err = RuntimeError('caught view failure')
+
+        result = middleware_mod.capture_django_exception(err, req, client=FakeClient())
+        self.assertTrue(result.sent)
+        self.assertEqual(len(reports), 1)
+        self.assertIs(reports[0][0], err)
+        self.assertEqual(
+            reports[0][1],
+            {'method': 'POST', 'route': 'api/ledgers/process/', 'request_id': 'req-42'},
+        )
+
+        class ExplodingClient:
+            def report(self, exc, **kwargs):
+                raise RuntimeError(f'boom {TEST_KEY}')
+
+        with self.assertLogs('bfl_sdk', level=logging.WARNING) as cm:
+            safe_res = middleware_mod.capture_django_exception(
+                err, req, client=ExplodingClient()
+            )
+        self.assertIsNone(safe_res)
+        self.assertNotIn(TEST_KEY, '\n'.join(cm.output))
+
+        # Verify lazy export on bfl_sdk.django package does not import DRF eagerly.
+        import bfl_sdk.django as django_pkg
+
+        self.assertIn('capture_django_exception', django_pkg.__all__)
+        self.assertIs(django_pkg.capture_django_exception, middleware_mod.capture_django_exception)

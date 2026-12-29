@@ -1,0 +1,30 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and packaging outputs
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Test caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# macOS and IDE files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
